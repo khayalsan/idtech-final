@@ -4,15 +4,18 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import lombok.Getter;
-import lombok.Setter;
 
 @Entity
-@Getter @Setter
 public class NotificationEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	private Long userId;
+	private Long orderId;
 	private String message;
+
+	public Long getId() { return id; }
+	public Long getOrderId() { return orderId; }
+	public void setOrderId(Long orderId) { this.orderId = orderId; }
+	public String getMessage() { return message; }
+	public void setMessage(String message) { this.message = message; }
 }
