@@ -1,0 +1,10 @@
+.git
+.gradle
+.idea
+.run
+**/build
+.env
+.env.*
+!.env.example
+graft
+state

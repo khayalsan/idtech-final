@@ -1,13 +1,13 @@
-﻿FROM eclipse-temurin:21-jdk as build
+FROM eclipse-temurin:25-jdk AS build
 
 WORKDIR /app
 
 COPY . .
 
-RUN chmod +x gradlew
+RUN sed -i 's/\r$//' gradlew && chmod +x gradlew
 RUN ./gradlew :ms:order:bootJar --no-daemon
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 WORKDIR /app
 

@@ -10,6 +10,11 @@
       - "127.0.0.1:${ORDER_DB_PORT}:5432"
     volumes:
       - order-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   payment-db:
     image: postgres:17
     restart: unless-stopped
@@ -21,6 +26,11 @@
       - "127.0.0.1:${PAYMENT_DB_PORT}:5432"
     volumes:
       - payment-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   courier-db:
     image: postgres:17
     restart: unless-stopped
@@ -32,6 +42,11 @@
       - "127.0.0.1:${COURIER_DB_PORT}:5432"
     volumes:
       - courier-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   notification-db:
     image: postgres:17
     restart: unless-stopped
@@ -43,6 +58,11 @@
       - "127.0.0.1:${NOTIFICATION_DB_PORT}:5432"
     volumes:
       - notification-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
   kafka:
     image: apache/kafka:4.4.0
     container_name: kafka
@@ -60,6 +80,73 @@
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     volumes:
       - kafka-data:/var/lib/kafka/data
+  courier:
+    build:
+      context: .
+      dockerfile: ms/courier/Dockerfile
+    env_file: .env
+    environment:
+      DB_HOST: courier-db
+      COURIER_DB_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    ports:
+      - "127.0.0.1:8002:8002"
+    depends_on:
+      courier-db:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  payment:
+    build:
+      context: .
+      dockerfile: ms/payment/Dockerfile
+    env_file: .env
+    environment:
+      DB_HOST: payment-db
+      PAYMENT_DB_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      payment-db:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  notification:
+    build:
+      context: .
+      dockerfile: ms/notification/Dockerfile
+    env_file: .env
+    environment:
+      DB_HOST: notification-db
+      NOTIFICATION_DB_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    ports:
+      - "127.0.0.1:8003:8003"
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+  order:
+    build:
+      context: .
+      dockerfile: ms/order/Dockerfile
+    env_file: .env
+    environment:
+      DB_HOST: order-db
+      ORDER_DB_PORT: 5432
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+      COURIER_SERVICE_URL: http://courier:8002
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      order-db:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      courier:
+        condition: service_started
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui
