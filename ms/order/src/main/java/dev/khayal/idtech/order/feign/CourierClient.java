@@ -6,6 +6,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 @FeignClient(name = "couriers", url = "${services.courier.url}", configuration = FeignConfig.class)
 public interface CourierClient {
-    @RequestMapping(method = RequestMethod.GET, value = "/available")
+    @RequestMapping(method = RequestMethod.GET, value = "/couriers/available")
     Long getAvailable();
 }

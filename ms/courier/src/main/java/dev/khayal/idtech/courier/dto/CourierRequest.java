@@ -1,5 +1,7 @@
 package dev.khayal.idtech.courier.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public record CourierRequest(
-    String name) {
+    @NotBlank String name) {
 }

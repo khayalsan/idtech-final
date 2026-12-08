@@ -1,6 +1,7 @@
 package dev.khayal.idtech.order.service;
 
 import dev.khayal.idtech.order.exception.OrderNotFoundException;
+import dev.khayal.idtech.order.exception.CourierNotFoundException;
 import dev.khayal.idtech.order.dto.OrderDto;
 import dev.khayal.idtech.order.entity.OrderEntity;
 import dev.khayal.idtech.order.feign.CourierClient;
@@ -8,6 +9,8 @@ import dev.khayal.idtech.order.mapper.OrderMapper;
 import dev.khayal.idtech.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 
@@ -28,30 +31,40 @@ public class OrderService {
         orderEntity.setStatus(CREATED);
         orderEntity.setPrice(price.add(deliveryFee));
         
-        eventProducer.publish(orderMapper.toCreatedEvent(orderRepository.save(orderEntity)));
+        orderRepository.save(orderEntity);
+        eventProducer.publish(orderMapper.toCreatedEvent(orderEntity));
     }
     public void finishOrder(Long orderId) {
-        Long courierId = courierClient.getAvailable(); // TODO: Exception
         OrderEntity orderEntity = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
+        if (orderEntity.getStatus() != CREATED) {
+            return;
+        }
+        Long courierId;
+        try {
+            courierId = courierClient.getAvailable();
+        } catch (CourierNotFoundException ex) {
+            courierId = null;
+        }
         if (courierId == null) {
             orderEntity.setStatus(REJECTED);
-        }
-        else {
-            if (orderEntity.getStatus() == CREATED) {
-                orderEntity.setStatus(PICKED_UP);
-                orderEntity.setCourierId(courierId);
-                eventProducer.publish(orderMapper.toPickedUpEvent(orderEntity));
-            }
+        } else {
+            orderEntity.setStatus(PICKED_UP);
+            orderEntity.setCourierId(courierId);
         }
         orderRepository.save(orderEntity);
+        if (courierId != null) {
+            eventProducer.publish(orderMapper.toPickedUpEvent(orderEntity));
+        }
     }
 
-    // TODO: Listen Delivery Complete ? or /deliver
     public void orderDelivered(Long orderId) {
         OrderEntity orderEntity = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
+        if (orderEntity.getStatus() != PICKED_UP) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Order must be picked up before delivery");
+        }
         orderEntity.setStatus(DELIVERED);
-        eventProducer.publish(orderMapper.toDeliveredEvent(orderEntity));
         orderRepository.save(orderEntity);
+        eventProducer.publish(orderMapper.toDeliveredEvent(orderEntity));
     }
 
     private BigDecimal calculatePrice(OrderDto orderDto) {

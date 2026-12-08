@@ -1,3 +1,30 @@
 spring:
   application:
     name: courier
+  config:
+    import: optional:file:./.env[.properties],optional:file:../../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${COURIER_DB_PORT:7002}/${COURIER_DB_NAME}
+    username: ${COURIER_DB_USER}
+    password: ${COURIER_DB_PASSWORD}
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: courier
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.type.mapping: >-
+          order-picked-up:dev.khayal.idtech.courier.event.OrderPickedUpEvent,
+          order-delivered:dev.khayal.idtech.courier.event.OrderDeliveredEvent
+        spring.json.trusted.packages: dev.khayal.idtech.courier.event
+
+server:
+  port: 8002

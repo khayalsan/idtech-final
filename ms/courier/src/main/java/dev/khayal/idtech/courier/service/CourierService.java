@@ -18,6 +18,7 @@ public class CourierService {
 
 	public void add(CourierRequest courierRequest) {
 		var courier = courierMapper.toEntity(courierRequest);
+		courier.setStatus(FREE);
 		courierRepository.save(courier);
 	}
 

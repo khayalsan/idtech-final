@@ -8,6 +8,7 @@ import dev.khayal.idtech.order.event.OrderCreatedEvent;
 import dev.khayal.idtech.order.event.OrderDeliveredEvent;
 import dev.khayal.idtech.order.event.OrderPickedUpEvent;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
@@ -15,9 +16,12 @@ public interface OrderMapper {
     OrderItemEntity toEntity(OrderItemDto orderItemDto);
     OrderDto toDto(OrderEntity orderEntity);
 
+    @Mapping(source = "id", target = "orderId")
     OrderCreatedEvent toCreatedEvent(OrderEntity orderEntity);
+    @Mapping(source = "id", target = "orderId")
     OrderPickedUpEvent toPickedUpEvent(OrderEntity orderEntity);
 
+    @Mapping(source = "id", target = "orderId")
     OrderDeliveredEvent toDeliveredEvent(OrderEntity orderEntity);
 
 }

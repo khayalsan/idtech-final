@@ -6,14 +6,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-@RestController("/couriers")
+@RestController
+@RequestMapping("/couriers")
 @RequiredArgsConstructor
 public class CourierController {
 	private final CourierService courierService;
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public void add(@RequestBody CourierRequest courierRequest) {
+	public void add(@RequestBody @jakarta.validation.Valid CourierRequest courierRequest) {
 		courierService.add(courierRequest);
 	}
 

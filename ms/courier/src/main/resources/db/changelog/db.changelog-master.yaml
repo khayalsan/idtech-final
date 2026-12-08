@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-couriers
+      author: project
+      changes:
+        - createTable:
+            tableName: courier_entity
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: SMALLINT
+                  constraints:
+                    nullable: false
