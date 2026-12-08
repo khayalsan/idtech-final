@@ -16,6 +16,9 @@ public interface NotificationMapper {
 	@Mapping(target = "message", constant = "Order picked up")
 	NotificationEntity toNotificationEntity(OrderPickedUpEvent event);
 
+	@Mapping(target = "message", constant = "Order rejected: no courier available")
+	NotificationEntity toNotificationEntity(OrderRejectedEvent event);
+
 	@Mapping(target = "message", constant = "Payment pending")
 	NotificationEntity toNotificationEntity(PaymentPendingEvent event);
 

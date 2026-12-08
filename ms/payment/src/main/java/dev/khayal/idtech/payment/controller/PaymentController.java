@@ -26,6 +26,11 @@ public class PaymentController {
 		paymentService.finishPayment(orderId);
 	}
 
+	@GetMapping("/orders/{orderId}")
+	public PaymentEntity forOrder(@PathVariable Long orderId) {
+		return paymentService.forOrder(orderId);
+	}
+
 	@GetMapping("/couriers/{courierId}/balance")
 	public BigDecimal balance(@PathVariable Long courierId) {
 		return paymentService.viewCurrentBalance(courierId);

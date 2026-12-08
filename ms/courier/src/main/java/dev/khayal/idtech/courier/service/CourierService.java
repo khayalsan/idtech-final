@@ -16,10 +16,11 @@ public class CourierService {
 	private final CourierRepository courierRepository;
 	private final CourierMapper courierMapper;
 
-	public void add(CourierRequest courierRequest) {
+	public Long add(CourierRequest courierRequest) {
 		var courier = courierMapper.toEntity(courierRequest);
 		courier.setStatus(FREE);
 		courierRepository.save(courier);
+		return courier.getId();
 	}
 
 

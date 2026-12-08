@@ -85,8 +85,22 @@ public class PaymentService {
 		paymentEventProducer.publish(new PaymentPaidEvent(payment.getId(), orderId));
 	}
 
+	public void rejectPayment(Long orderId) {
+		var payment = findPayment(orderId);
+		if (payment.getStatus() == REFUNDED) return;
+		if (payment.getStatus() != PAID) {
+			throw new IllegalStateException("Only a paid order can be rejected after courier lookup");
+		}
+		payment.setStatus(REFUNDED);
+		paymentRepository.save(payment);
+	}
+
 	public List<PaymentEntity> viewPaymentHistory(Long courierId) {
 		return paymentRepository.findAllByCourierIdOrderByIdDesc(courierId);
+	}
+
+	public PaymentEntity forOrder(Long orderId) {
+		return findPayment(orderId);
 	}
 
 	private PaymentEntity findPayment(Long orderId) {

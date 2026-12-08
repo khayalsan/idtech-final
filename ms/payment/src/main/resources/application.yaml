@@ -30,7 +30,8 @@ spring:
         spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
         spring.json.type.mapping: >-
           order-created:dev.khayal.idtech.payment.event.OrderCreatedEvent,
-          order-delivered:dev.khayal.idtech.payment.event.OrderDeliveredEvent
+          order-delivered:dev.khayal.idtech.payment.event.OrderDeliveredEvent,
+          order-rejected:dev.khayal.idtech.payment.event.OrderRejectedEvent
         spring.json.trusted.packages: "dev.khayal.idtech.payment.event"
 
 management:

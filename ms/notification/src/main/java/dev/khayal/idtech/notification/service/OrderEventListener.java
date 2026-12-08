@@ -37,4 +37,9 @@ public class OrderEventListener {
 	public void onOrderDelivered(OrderDeliveredEvent event) {
 		notificationService.send(notificationMapper.toNotificationEntity(event));
 	}
+
+	@KafkaListener(topics = "orders.rejected", groupId = "ms-notification")
+	public void onOrderRejected(OrderRejectedEvent event) {
+		notificationService.send(notificationMapper.toNotificationEntity(event));
+	}
 }

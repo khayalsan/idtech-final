@@ -5,6 +5,7 @@ import dev.khayal.idtech.order.exception.CourierNotFoundException;
 import dev.khayal.idtech.order.dto.OrderDto;
 import dev.khayal.idtech.order.entity.OrderEntity;
 import dev.khayal.idtech.order.feign.CourierClient;
+import dev.khayal.idtech.order.event.OrderRejectedEvent;
 import dev.khayal.idtech.order.mapper.OrderMapper;
 import dev.khayal.idtech.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,7 @@ public class OrderService {
     private final OrderEventProducer eventProducer;
     private final CourierClient courierClient;
 
-    public void createOrder(OrderDto orderDto) {
+    public OrderEntity createOrder(OrderDto orderDto) {
         var price = calculatePrice(orderDto);
         var deliveryFee = calculateDeliveryFee(orderDto);
         var orderEntity = orderMapper.toEntity(orderDto);
@@ -33,6 +34,11 @@ public class OrderService {
         
         orderRepository.save(orderEntity);
         eventProducer.publish(orderMapper.toCreatedEvent(orderEntity));
+        return orderEntity;
+    }
+
+    public OrderEntity getOrder(Long orderId) {
+        return orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
     }
     public void finishOrder(Long orderId) {
         OrderEntity orderEntity = orderRepository.findById(orderId).orElseThrow(OrderNotFoundException::new);
@@ -52,7 +58,9 @@ public class OrderService {
             orderEntity.setCourierId(courierId);
         }
         orderRepository.save(orderEntity);
-        if (courierId != null) {
+        if (courierId == null) {
+            eventProducer.publish(new OrderRejectedEvent(orderEntity.getId()));
+        } else {
             eventProducer.publish(orderMapper.toPickedUpEvent(orderEntity));
         }
     }

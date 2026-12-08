@@ -25,6 +25,7 @@ spring:
           order-created:dev.khayal.idtech.notification.event.OrderCreatedEvent,
           order-picked-up:dev.khayal.idtech.notification.event.OrderPickedUpEvent,
           order-delivered:dev.khayal.idtech.notification.event.OrderDeliveredEvent,
+          order-rejected:dev.khayal.idtech.notification.event.OrderRejectedEvent,
           payment-pending:dev.khayal.idtech.notification.event.PaymentPendingEvent,
           payment-paid:dev.khayal.idtech.notification.event.PaymentPaidEvent
         spring.json.trusted.packages: "dev.khayal.idtech.notification.event"

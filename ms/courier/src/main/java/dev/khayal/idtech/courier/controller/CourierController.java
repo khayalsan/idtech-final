@@ -14,8 +14,8 @@ public class CourierController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public void add(@RequestBody @jakarta.validation.Valid CourierRequest courierRequest) {
-		courierService.add(courierRequest);
+	public Long add(@RequestBody @jakarta.validation.Valid CourierRequest courierRequest) {
+		return courierService.add(courierRequest);
 	}
 
 	@GetMapping("/available")
