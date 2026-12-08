@@ -4,7 +4,7 @@ spring:
   config:
     import: optional:file:./.env[.properties],optional:file:../../.env[.properties]
   datasource:
-    url: jdbc:postgresql://localhost:${ORDER_DB_PORT:7000}/${ORDER_DB_NAME}
+    url: jdbc:postgresql://${DB_HOST:localhost}:${ORDER_DB_PORT:7000}/${ORDER_DB_NAME}
     username: ${ORDER_DB_USER}
     password: ${ORDER_DB_PASSWORD}
   liquibase:
@@ -13,7 +13,7 @@ spring:
     hibernate:
       ddl-auto: validate
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
@@ -22,7 +22,8 @@ spring:
           order-created:dev.khayal.idtech.order.event.OrderCreatedEvent,
           order-picked-up:dev.khayal.idtech.order.event.OrderPickedUpEvent,
           order-cancelled:dev.khayal.idtech.order.event.OrderCancelledEvent,
-          order-rejected:dev.khayal.idtech.order.event.OrderRejectedEvent
+          order-rejected:dev.khayal.idtech.order.event.OrderRejectedEvent,
+          order-delivered:dev.khayal.idtech.order.event.OrderDeliveredEvent
     consumer:
       group-id: order
       key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
@@ -35,7 +36,7 @@ spring:
 
 services:
   courier:
-    url: http://localhost:8002
+    url: ${COURIER_SERVICE_URL:http://localhost:8002}
 #    url: http://ms-courier:8002
 
 management:

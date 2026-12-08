@@ -16,8 +16,8 @@ public class PaymentEntity {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	private Long from;
-	private Long to;
+	private Long orderId;
+	private Long courierId;
 
 	private PaymentStatus status;
 	private BigDecimal amount;

@@ -1,7 +1,8 @@
 package dev.khayal.idtech.payment.event;
 
 public record PaymentPendingEvent(
-		Long paymentId
+		Long paymentId,
+		Long orderId
 ) implements PaymentEvent {
 
 	@Override

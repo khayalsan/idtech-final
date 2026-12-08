@@ -1,6 +1,7 @@
 package dev.khayal.idtech.payment.service;
 
-import dev.khayal.idtech.payment.event.PaymentEvent;
+import dev.khayal.idtech.payment.event.OrderCreatedEvent;
+import dev.khayal.idtech.payment.event.OrderDeliveredEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
@@ -14,17 +15,15 @@ public class OrderEventListener {
 			topics = "orders.created",
 			groupId = "ms-payment"
 	)
-	public void onOrderCreated(PaymentEvent event) {
-		// TODO: Change to OrderEvent
-		paymentService.createPayment();
+	public void onOrderCreated(OrderCreatedEvent event) {
+		paymentService.createPayment(event);
 	}
 
 	@KafkaListener(
 			topics = "orders.delivered",
 			groupId = "ms-payment"
 	)
-	public void onOrderDelivered(PaymentEvent event) {
-		// TODO: Change to OrderEvent
-		paymentService.payCourier();
+	public void onOrderDelivered(OrderDeliveredEvent event) {
+		paymentService.payCourier(event);
 	}
 }
